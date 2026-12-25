@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<link rel="stylesheet" href="node_modules/@fontsource/noto-sans-kr/400.css">
+<link rel="stylesheet" href="node_modules/@fontsource/noto-sans-kr/700.css">
+<link rel="stylesheet" href="node_modules/@fontsource/noto-sans-kr/900.css">
+<link rel="stylesheet" href="node_modules/@fontsource/black-han-sans/400.css">
+<style>
+  :root {
+    --gold: #F4C55B;
+    --gold-soft: #F9DD94;
+    --ink: #0B1433;
+    --white: #FFFFFF;
+    --mute: rgba(255,255,255,0.72);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 1080px; height: 1920px; overflow: hidden; background: #000; }
+  body { font-family: 'Noto Sans KR', sans-serif; color: var(--white); word-break: keep-all; }
+  #stage { position: absolute; inset: 0; overflow: hidden; }
+  #bg { position: absolute; inset: 0; }
+  #sun { position: absolute; left: 50%; width: 1500px; height: 1500px; margin-left: -750px; border-radius: 50%;
+         background: radial-gradient(circle, rgba(255,214,140,0.55) 0%, rgba(255,170,110,0.25) 35%, rgba(255,150,100,0) 68%); }
+  #particles { position: absolute; inset: 0; }
+  .p { position: absolute; border-radius: 50%; background: var(--gold-soft); }
+  #badge { position: absolute; top: 190px; left: 50%; transform: translateX(-50%); white-space: nowrap;
+           padding: 14px 34px; border: 3px solid var(--gold); border-radius: 60px; font-weight: 700; font-size: 38px;
+           color: var(--gold); background: rgba(11,20,51,0.45); letter-spacing: 1px; }
+  #mark { position: absolute; top: 1470px; left: 70px; font-weight: 700; font-size: 34px; color: rgba(255,255,255,0.55); }
+  #mark b { color: var(--gold); font-family: 'Black Han Sans'; font-weight: 400; font-size: 40px; margin-right: 8px; }
+  .scene { position: absolute; left: 0; right: 0; top: 300px; height: 1150px; display: none;
+           flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 0 90px; }
+  .el { will-change: transform, opacity; }
+  .kicker { font-weight: 700; font-size: 54px; color: var(--gold); margin-bottom: 28px; letter-spacing: 1px; }
+  .big { font-family: 'Black Han Sans'; font-size: 132px; line-height: 1.16; text-shadow: 0 6px 30px rgba(0,0,0,0.35); }
+  .rule { height: 10px; background: var(--gold); border-radius: 5px; margin-top: 44px; width: 0; }
+  .line { font-weight: 700; font-size: 70px; line-height: 1.45; color: var(--white); }
+  .accent { font-family: 'Black Han Sans'; font-size: 100px; line-height: 1.2; color: var(--gold); margin-top: 46px;
+            text-shadow: 0 6px 30px rgba(0,0,0,0.35); }
+  .top { font-weight: 700; font-size: 66px; margin-bottom: 40px; }
+  .bottom { font-family: 'Black Han Sans'; font-size: 92px; line-height: 1.18; color: var(--gold); margin-top: 40px; white-space: pre-line; }
+  .formula { font-weight: 700; font-size: 62px; color: var(--mute); margin-bottom: 10px; }
+  .num { font-family: 'Black Han Sans'; font-size: 300px; line-height: 1; color: var(--gold); text-shadow: 0 10px 40px rgba(0,0,0,0.4); }
+  .num small { font-size: 120px; margin-left: 12px; color: var(--white); }
+  .note { font-weight: 700; font-size: 64px; margin-top: 30px; }
+  .heading { font-family: 'Black Han Sans'; font-size: 96px; margin-bottom: 56px; }
+  .item { display: flex; align-items: center; width: 860px; padding: 30px 40px; margin: 14px 0; border-radius: 26px;
+          background: rgba(255,255,255,0.08); font-weight: 700; font-size: 60px; text-align: left; }
+  .item .box { flex: 0 0 76px; height: 76px; border: 6px solid rgba(255,255,255,0.7); border-radius: 16px; margin-right: 34px; position: relative; }
+  .item .num2 { color: var(--mute); margin-right: 20px; }
+  .item.hl { background: rgba(244,197,91,0.18); outline: 4px solid var(--gold); }
+  .item.hl .box { border-color: var(--gold); }
+  .check { position: absolute; left: 8px; top: -26px; width: 92px; height: 92px; }
+  .stepnum { width: 190px; height: 190px; border-radius: 50%; background: var(--gold); color: var(--ink);
+             font-family: 'Black Han Sans'; font-size: 130px; line-height: 190px; margin-bottom: 30px; }
+  .steplabel { font-family: 'Black Han Sans'; font-size: 104px; margin-top: 40px; }
+  .tag { padding: 12px 46px; border-radius: 50px; font-weight: 900; font-size: 58px; margin-bottom: 30px; }
+  .clock { font-family: 'Black Han Sans'; font-size: 260px; line-height: 1; letter-spacing: 6px; }
+  .value { font-family: 'Black Han Sans'; font-size: 340px; line-height: 1.05; color: var(--gold); text-shadow: 0 10px 40px rgba(0,0,0,0.4); }
+  .caption { font-weight: 700; font-size: 68px; line-height: 1.4; margin-top: 30px; }
+  .choir { display: flex; gap: 34px; align-items: flex-end; margin-bottom: 40px; }
+  .part { width: 200px; display: flex; flex-direction: column; align-items: center; }
+  .part .label { font-weight: 700; font-size: 44px; margin-top: 18px; color: var(--mute); }
+  .part.hl .label { color: var(--gold); }
+  .logo { font-family: 'Black Han Sans'; font-size: 230px; color: var(--gold); line-height: 1; text-shadow: 0 10px 50px rgba(244,197,91,0.35); }
+  .logo-sub { font-weight: 700; font-size: 60px; margin-top: 34px; }
+  .url { margin-top: 56px; padding: 22px 56px; border-radius: 70px; background: var(--gold); color: var(--ink); font-weight: 900; font-size: 62px; }
+  .by { margin-top: 50px; font-weight: 700; font-size: 46px; color: var(--mute); }
+  .by b { color: var(--white); }
+  .hint { margin-top: 18px; font-weight: 400; font-size: 40px; color: var(--mute); }
+  svg { overflow: visible; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="bg"></div>
+  <div id="sun"></div>
+  <div id="particles"></div>
+  <div id="badge"></div>
+  <div id="scenes"></div>
+  <div id="mark"><b>이루다</b>AI 자동 편곡</div>
+</div>
+<script src="episodes.js"></script>
+<script>
+(() => {
+  const W = 1080, H = 1920;
+  const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
+  const easeOut = (x) => 1 - Math.pow(1 - clamp(x), 3);
+  const easeInOut = (x) => { x = clamp(x); return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; };
+  const backOut = (x) => { x = clamp(x); const c1 = 1.70158, c3 = c1 + 1; return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2); };
+  let seed = 7;
+  const rand = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
+  const h = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html !== undefined) e.innerHTML = html; return e; };
+
+  // ---------- 그림 요소 ----------
+  function staffSystem(x, y, w, gap, notes, color) {
+    let s = '';
+    for (let i = 0; i < 5; i++) s += `<line x1="${x}" y1="${y + i * gap}" x2="${x + w}" y2="${y + i * gap}" stroke="${color}" stroke-width="3"/>`;
+    s += `<line x1="${x}" y1="${y}" x2="${x}" y2="${y + 4 * gap}" stroke="${color}" stroke-width="3"/>`;
+    for (let m = 1; m <= 3; m++) { const bx = x + (w * m) / 3; s += `<line x1="${bx}" y1="${y}" x2="${bx}" y2="${y + 4 * gap}" stroke="${color}" stroke-width="3"/>`; }
+    for (let n = 0; n < notes; n++) {
+      const nx = x + 60 + (n * (w - 90)) / notes;
+      const step = Math.floor(rand() * 9) - 1;
+      const ny = y + 4 * gap - step * (gap / 2);
+      s += `<ellipse cx="${nx}" cy="${ny}" rx="${gap * 0.62}" ry="${gap * 0.45}" transform="rotate(-20 ${nx} ${ny})" fill="${color}"/>`;
+      s += `<line x1="${nx + gap * 0.55}" y1="${ny}" x2="${nx + gap * 0.55}" y2="${ny - gap * 3.2}" stroke="${color}" stroke-width="3.5"/>`;
+    }
+    return s;
+  }
+  function sheetSVG(kind) {
+    seed = kind === 'arranged' ? 99 : 31;
+    const w = 620, hgt = 800, ink = '#1C2340';
+    let s = `<svg width="${w}" height="${hgt}" viewBox="0 0 ${w} ${hgt}">`;
+    s += `<rect x="0" y="0" width="${w}" height="${hgt}" rx="22" fill="#FFFDF7"/>`;
+    s += `<rect x="190" y="44" width="240" height="22" rx="11" fill="#C9CCD6"/>`;
+    if (kind === 'arranged') {
+      for (let g = 0; g < 2; g++) {
+        const gy = 120 + g * 330;
+        s += `<path d="M40 ${gy} q-22 0 -22 30 v215 q0 30 22 30" fill="none" stroke="${ink}" stroke-width="5"/>`;
+        for (let st = 0; st < 4; st++) s += staffSystem(52, gy + st * 72, 530, 11, 7, ink);
+      }
+    } else {
+      for (let st = 0; st < 5; st++) s += staffSystem(52, 120 + st * 130, 530, 14, 5, ink);
+    }
+    s += `</svg>`;
+    return s;
+  }
+  const checkSVG = (size, color) => `<svg width="${size}" height="${size}" viewBox="0 0 100 100"><path class="ck" d="M14 54 L40 80 L90 18" fill="none" stroke="${color}" stroke-width="15" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="130" stroke-dashoffset="130"/></svg>`;
+  function badgeSVG() {
+    return `<svg width="250" height="250" viewBox="0 0 250 250"><circle cx="125" cy="125" r="118" fill="#F4C55B"/>
+      <path d="M68 128 L108 166 L182 86" fill="none" stroke="#0B1433" stroke-width="22" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+  }
+  function phoneSVG() {
+    return `<svg width="430" height="820" viewBox="0 0 430 820">
+      <rect x="0" y="0" width="430" height="820" rx="64" fill="#1A1F33" stroke="#3A4266" stroke-width="6"/>
+      <rect x="22" y="70" width="386" height="640" rx="20" fill="#222A47"/>
+      <rect x="160" y="28" width="110" height="18" rx="9" fill="#3A4266"/>
+      <g transform="translate(55 110) rotate(-4 160 280) scale(0.52)">${sheetSVG('plain').replace(/<\/?svg[^>]*>/g, '')}</g>
+      <path d="M50 100 h50 M50 100 v50 M380 100 h-50 M380 100 v50 M50 680 h50 M50 680 v-50 M380 680 h-50 M380 680 v-50" stroke="#F4C55B" stroke-width="7" fill="none"/>
+      <circle cx="215" cy="760" r="34" fill="none" stroke="#FFFFFF" stroke-width="7"/>
+      <rect class="flash" x="22" y="70" width="386" height="640" rx="20" fill="#FFFFFF" opacity="0"/>
+    </svg>`;
+  }
+  function uploadSVG() {
+    return `<svg width="640" height="720" viewBox="0 0 640 720">
+      <rect x="40" y="180" width="560" height="460" rx="40" fill="rgba(255,255,255,0.08)" stroke="#F4C55B" stroke-width="6" stroke-dasharray="26 18"/>
+      <g class="upsheet"><g transform="translate(220 30) scale(0.32)">${sheetSVG('plain').replace(/<\/?svg[^>]*>/g, '')}</g></g>
+      <text x="320" y="520" text-anchor="middle" font-family="Black Han Sans" font-size="96" fill="#F4C55B">이루다</text>
+      <rect x="120" y="570" width="400" height="26" rx="13" fill="rgba(255,255,255,0.18)"/>
+      <rect class="bar" x="120" y="570" width="0" height="26" rx="13" fill="#F4C55B"/>
+    </svg>`;
+  }
+  function chooseHTML() {
+    const chips = ['합창', '현악', '관악', '밴드'];
+    return `<div style="width:640px;padding:44px 40px;border-radius:40px;background:rgba(255,255,255,0.08);border:4px solid rgba(244,197,91,0.6);text-align:left">
+      <div style="font-weight:700;font-size:44px;color:rgba(255,255,255,0.72);margin-bottom:26px">편성 선택</div>
+      <div style="display:flex;flex-wrap:wrap;gap:22px">${chips.map((c, i) => `<div class="chip" data-i="${i}" style="padding:20px 40px;border-radius:60px;font-weight:900;font-size:52px;border:4px solid rgba(255,255,255,0.5);color:#fff">${c}</div>`).join('')}</div>
+      <div style="font-weight:700;font-size:44px;color:rgba(255,255,255,0.72);margin:40px 0 20px">장르 · 전주 · 간주 · 후주</div>
+      <div style="padding:24px 30px;border-radius:20px;background:rgba(0,0,0,0.25);font-size:44px;color:#fff;min-height:96px"><span class="typed"></span><span class="caret" style="color:#F4C55B">|</span></div>
+    </div>`;
+  }
+  function personSVG(color) {
+    return `<svg width="120" height="140" viewBox="0 0 120 140"><circle cx="60" cy="36" r="30" fill="${color}"/><path d="M8 140 q0 -66 52 -66 q52 0 52 66 z" fill="${color}"/></svg>`;
+  }
+
+  // 내용물을 축소하면서 레이아웃 공간도 함께 줄이는 상자
+  function fit(inner, w, hh, scale) {
+    const box = h('div', ''); box.style.cssText = `position:relative;width:${w * scale}px;height:${hh * scale}px`;
+    inner.style.position = 'absolute'; inner.style.left = '0'; inner.style.top = '0';
+    inner.style.width = w + 'px'; inner.style.height = hh + 'px';
+    inner.style.transformOrigin = '0 0'; inner.style.transform = `scale(${scale})`;
+    box.appendChild(inner); return box;
+  }
+
+  // ---------- 장면 만들기 ----------
+  function buildScene(sc) {
+    const root = h('div', 'scene');
+    const els = []; // {node, at, kind}
+    const add = (node, at, kind = 'rise') => { node.classList.add('el'); root.appendChild(node); els.push({ node, at, kind }); return node; };
+    const extra = {};
+    switch (sc.kind) {
+      case 'title': {
+        add(h('div', 'kicker', sc.kicker), 0.15);
+        sc.lines.forEach((l, i) => add(h('div', 'big', l), 0.45 + i * 0.35));
+        extra.rule = add(h('div', 'rule'), 0.9, 'none');
+        break;
+      }
+      case 'lines': {
+        sc.lines.forEach((l, i) => add(h('div', 'line', l), 0.2 + i * 0.55));
+        if (sc.accent) add(h('div', 'accent', sc.accent), 0.4 + sc.lines.length * 0.55, 'pop');
+        break;
+      }
+      case 'sheetToArranged': {
+        add(h('div', 'top', sc.top), 0.15);
+        const wrap = h('div', '', ''); wrap.style.position = 'relative'; wrap.style.width = '620px'; wrap.style.height = '800px';
+        const a = h('div', '', sheetSVG('plain')); a.style.position = 'absolute'; a.style.inset = '0'; a.style.filter = 'drop-shadow(0 24px 40px rgba(0,0,0,0.45))';
+        const b = h('div', '', sheetSVG('arranged')); b.style.position = 'absolute'; b.style.inset = '0'; b.style.opacity = '0'; b.style.filter = 'drop-shadow(0 24px 40px rgba(0,0,0,0.45))';
+        const scan = h('div', ''); scan.style.cssText = 'position:absolute;left:-20px;right:-20px;height:16px;border-radius:8px;background:#F4C55B;box-shadow:0 0 40px 12px rgba(244,197,91,0.7);opacity:0';
+        const badge = h('div', '', badgeSVG()); badge.style.cssText = 'position:absolute;right:-70px;bottom:-60px;transform:scale(0)';
+        wrap.append(a, b, scan, badge);
+        add(fit(wrap, 620, 800, 0.72), 0.45, 'rise');
+        extra.sta = { a, b, scan, badge };
+        add(h('div', 'bottom', sc.bottom), 2.6, 'pop');
+        break;
+      }
+      case 'counter': {
+        add(h('div', 'top', sc.top), 0.15);
+        add(h('div', 'formula', sc.formula), 0.55);
+        const n = h('div', 'num', `<span>0</span><small>${sc.unit}</small>`);
+        add(n, 0.9, 'pop');
+        extra.num = n.querySelector('span');
+        if (sc.note) add(h('div', 'note', sc.note), 2.6);
+        break;
+      }
+      case 'checklist': {
+        add(h('div', 'heading', sc.heading), 0.15);
+        extra.items = sc.items.map((txt, i) => {
+          const it = h('div', 'item' + (i === sc.highlight ? ' hl' : ''), `<div class="box">${i === sc.highlight ? `<div class="check">${checkSVG(92, '#F4C55B')}</div>` : ''}</div><span class="num2">${i + 1}.</span><span>${txt}</span>`);
+          add(it, 0.6 + i * 1.3, i === sc.highlight ? 'pop' : 'rise');
+          return it;
+        });
+        extra.checkAt = 0.6 + sc.highlight * 1.3 + 1.0;
+        break;
+      }
+      case 'step': {
+        add(h('div', 'stepnum', String(sc.n)), 0.1, 'pop');
+        const vis = h('div', '', sc.visual === 'phone' ? phoneSVG() : sc.visual === 'upload' ? uploadSVG() : sc.visual === 'choose' ? chooseHTML() : sheetSVG('arranged'));
+        const dims = { phone: [430, 820, 0.7], upload: [640, 720, 0.8], arranged: [620, 800, 0.7], choose: [640, 680, 0.9] }[sc.visual];
+        if (sc.visual === 'arranged') {
+          vis.style.filter = 'drop-shadow(0 24px 40px rgba(0,0,0,0.45))';
+          const bd = h('div', '', badgeSVG()); bd.style.cssText = 'position:absolute;right:-70px;bottom:-60px;transform:scale(0)'; vis.appendChild(bd); extra.badge = bd;
+        }
+        add(fit(vis, dims[0], dims[1], dims[2]), 0.35);
+        extra.vis = vis; extra.visual = sc.visual;
+        add(h('div', 'steplabel', sc.label), 0.7, 'pop');
+        break;
+      }
+      case 'clock': {
+        const tag = h('div', 'tag', sc.tag);
+        tag.style.background = sc.mood === 'happy' ? 'var(--gold)' : 'rgba(255,255,255,0.18)';
+        tag.style.color = sc.mood === 'happy' ? 'var(--ink)' : 'var(--white)';
+        add(tag, 0.1, 'pop');
+        const [hh, mm] = sc.time.split(':');
+        const c = h('div', 'clock', `${hh}<span class="colon">:</span>${mm}`);
+        c.style.color = sc.mood === 'happy' ? 'var(--gold)' : '#9FB0E0';
+        add(c, 0.35, 'pop');
+        extra.colon = c.querySelector('.colon');
+        sc.lines.forEach((l, i) => add(h('div', 'line', l), 1.0 + i * 0.6));
+        if (sc.mood === 'happy') { const ck = h('div', '', checkSVG(150, '#F4C55B')); ck.style.marginTop = '30px'; add(ck, 2.2, 'pop'); extra.ck = ck; extra.ckAt = 2.3; }
+        break;
+      }
+      case 'screen': {
+        add(h('div', 'top', sc.top), 0.15);
+        const img = h('div', '', `<img src="${sc.img}" style="display:block;width:${sc.w}px;border-radius:28px;box-shadow:0 30px 60px rgba(0,0,0,0.5);border:3px solid rgba(244,197,91,0.55)">`);
+        add(img, 0.45, 'pop');
+        if (sc.bottom) add(h('div', 'caption', sc.bottom), 1.3);
+        break;
+      }
+      case 'bigstat': {
+        add(h('div', 'value', sc.value), 0.2, 'pop');
+        add(h('div', 'caption', sc.caption), 1.0);
+        break;
+      }
+      case 'choir': {
+        const row = h('div', 'choir');
+        const names = ['소프라노', '알토', '테너', '베이스'];
+        const parts = sc.counts.map((cnt, i) => {
+          const p = h('div', 'part' + (i === 2 ? ' hl' : ''));
+          const stack = h('div', ''); stack.style.cssText = 'display:flex;flex-direction:column-reverse;align-items:center;gap:6px';
+          for (let k = 0; k < cnt; k++) { const ic = h('div', '', personSVG(i === 2 ? '#F4C55B' : 'rgba(255,255,255,0.85)')); ic.style.transform = 'scale(0.9)'; stack.appendChild(ic); }
+          p.append(stack, h('div', 'label', names[i]));
+          row.appendChild(p);
+          return p;
+        });
+        add(row, 0.3, 'rise');
+        extra.parts = parts;
+        add(h('div', 'caption', sc.caption), 1.6);
+        break;
+      }
+      case 'end': {
+        add(h('div', 'logo', '이루다'), 0.15, 'pop');
+        add(h('div', 'logo-sub', '악보 사진 한 장으로<br>AI 자동 편곡'), 0.6);
+        add(h('div', 'url', 'ruda-project.site'), 1.1, 'pop');
+        add(h('div', 'by', '만든 사람 <b>지휘자 이승환</b>'), 1.6);
+        add(h('div', 'hint', '링크는 설명란에 있어요'), 2.0);
+        break;
+      }
+    }
+    return { sc, root, els, extra };
+  }
+
+  // ---------- 배경 ----------
+  const HUES = {
+    night: ['#081028', '#14214F', '#24306A'],
+    dawn: ['#0C1534', '#2A2F6B', '#7A4E7E'],
+    sunrise: ['#14204A', '#5A4380', '#E9875E'],
+  };
+  const particles = [];
+  function buildParticles() {
+    seed = 1234;
+    const host = document.getElementById('particles');
+    for (let i = 0; i < 70; i++) {
+      const p = h('div', 'p'); const size = 4 + rand() * 10;
+      p.style.width = p.style.height = size + 'px';
+      host.appendChild(p);
+      particles.push({ p, x: rand() * W, y: rand() * H, v: 18 + rand() * 40, ph: rand() * 6.28, size });
+    }
+  }
+
+  let current = null, built = [];
+  window.setup = (id) => {
+    const ep = EPISODES.find((e) => e.id === id);
+    current = ep;
+    const c = HUES[ep.hue];
+    document.getElementById('bg').style.background = `linear-gradient(180deg, ${c[0]} 0%, ${c[1]} 55%, ${c[2]} 100%)`;
+    document.getElementById('badge').textContent = `${SERIES} · EP.${parseInt(ep.id.slice(2), 10)}`;
+    const host = document.getElementById('scenes');
+    host.innerHTML = '';
+    built = ep.scenes.map((sc) => { const b = buildScene(sc); host.appendChild(b.root); return b; });
+    buildParticles();
+    const last = ep.scenes[ep.scenes.length - 1];
+    return last.t + last.d;
+  };
+
+  window.render = (t) => {
+    const ep = current; const total = ep.scenes[ep.scenes.length - 1].t + ep.scenes[ep.scenes.length - 1].d;
+    // 배경: 해가 천천히 떠오름
+    const sun = document.getElementById('sun');
+    const rise = easeInOut(t / total);
+    sun.style.top = (1650 - rise * (ep.hue === 'night' ? 180 : 420)) + 'px';
+    sun.style.opacity = (ep.hue === 'night' ? 0.45 : 0.85) * (0.6 + 0.4 * rise);
+    particles.forEach((q) => {
+      let y = (q.y - q.v * t) % H; if (y < 0) y += H;
+      const x = q.x + Math.sin(t * 0.6 + q.ph) * 18;
+      q.p.style.transform = `translate(${x}px, ${y}px)`;
+      q.p.style.opacity = 0.25 + 0.45 * (0.5 + 0.5 * Math.sin(t * 2.2 + q.ph));
+    });
+    // 배지: 처음 등장
+    const badge = document.getElementById('badge');
+    badge.style.opacity = easeOut(t / 0.6);
+    const isEnd = built.some((b) => b.sc.kind === 'end' && t >= b.sc.t);
+    document.getElementById('mark').style.opacity = isEnd ? 0 : easeOut((t - 0.4) / 0.6);
+
+    built.forEach((b) => {
+      const { sc, root, els, extra } = b;
+      const lt = t - sc.t;
+      const isLast = b === built[built.length - 1];
+      if (lt < 0 || lt > sc.d) { root.style.display = 'none'; return; }
+      root.style.display = 'flex';
+      const out = isLast ? 1 : 1 - easeOut((lt - (sc.d - 0.35)) / 0.35);
+      root.style.opacity = out;
+      els.forEach(({ node, at, kind }) => {
+        const k = (lt - at) / 0.5;
+        if (kind === 'none') { node.style.opacity = k > 0 ? 1 : 0; return; }
+        if (kind === 'pop') { const s = 0.6 + 0.4 * backOut(k); node.style.opacity = easeOut(k * 1.6); node.style.transform = `scale(${k <= 0 ? 0.6 : s})`; }
+        else { node.style.opacity = easeOut(k); node.style.transform = `translateY(${(1 - easeOut(k)) * 50}px)`; }
+        if (node.dataset.base) node.style.transform += ' ' + node.dataset.base;
+      });
+      if (extra.rule) extra.rule.style.width = 420 * easeOut((lt - 0.9) / 0.7) + 'px';
+      if (extra.sta) {
+        const { a, b: bb, scan, badge: bd } = extra.sta;
+        const sp = (lt - 1.0) / 1.0; // 스캔
+        scan.style.opacity = sp > 0 && sp < 1 ? 1 : 0;
+        scan.style.top = (clamp(sp) * 800 - 8) + 'px';
+        const sw = easeOut((lt - 2.0) / 0.5);
+        a.style.opacity = 1 - sw; bb.style.opacity = sw;
+        bd.style.transform = `scale(${lt > 2.3 ? backOut((lt - 2.3) / 0.45) : 0})`;
+      }
+      if (extra.num !== undefined && sc.kind === 'counter') {
+        const v = sc.to * easeOut((lt - 0.9) / 1.5);
+        extra.num.textContent = (sc.decimals ? v.toFixed(sc.decimals) : Math.round(v)).toString();
+      }
+      if (extra.items) {
+        const ck = extra.items[sc.highlight].querySelector('.ck');
+        ck.style.strokeDashoffset = 130 * (1 - easeOut((lt - extra.checkAt) / 0.45));
+        extra.items.forEach((it, i) => { it.style.opacity = (i !== sc.highlight && lt > extra.checkAt) ? (0.55 + 0.45 * (1 - easeOut((lt - extra.checkAt) / 0.5))) * parseFloat(it.style.opacity || 1) : it.style.opacity; });
+      }
+      if (extra.visual === 'phone') {
+        const f = extra.vis.querySelector('.flash');
+        const fl = lt - 1.6; f.setAttribute('opacity', fl > 0 && fl < 0.45 ? (1 - fl / 0.45) * 0.95 : 0);
+      }
+      if (extra.visual === 'upload') {
+        const up = extra.vis.querySelector('.upsheet');
+        const u = easeInOut((lt - 0.6) / 1.1);
+        up.setAttribute('transform', `translate(0 ${u * 260}) scale(${1 - u * 0.25})`);
+        up.setAttribute('opacity', 1 - clamp((lt - 1.5) / 0.3));
+        extra.vis.querySelector('.bar').setAttribute('width', 400 * easeInOut((lt - 1.6) / 1.6));
+      }
+      if (extra.visual === 'choose') {
+        const pick = lt > 1.2 ? 0 : -1;
+        extra.vis.querySelectorAll('.chip').forEach((c, i) => {
+          const on = i === pick || (i === 1 && lt > 1.7);
+          c.style.background = on ? '#F4C55B' : 'transparent';
+          c.style.color = on ? '#0B1433' : '#fff';
+          c.style.borderColor = on ? '#F4C55B' : 'rgba(255,255,255,0.5)';
+        });
+        const txt = '찬양, 잔잔한 전주 4마디';
+        const n = Math.max(0, Math.min(txt.length, Math.floor((lt - 2.0) * 9)));
+        extra.vis.querySelector('.typed').textContent = txt.slice(0, n);
+        extra.vis.querySelector('.caret').style.opacity = Math.floor(lt * 2.5) % 2 ? 0 : 1;
+      }
+      if (extra.badge) extra.badge.style.transform = `scale(${lt > 1.3 ? backOut((lt - 1.3) / 0.45) : 0})`;
+      if (extra.colon) extra.colon.style.opacity = Math.floor(lt * 2) % 2 ? 0.25 : 1;
+      if (extra.ck) extra.ck.querySelector('.ck').style.strokeDashoffset = 130 * (1 - easeOut((lt - extra.ckAt) / 0.45));
+      if (extra.parts) {
+        const tp = extra.parts[2];
+        const pulse = lt > 1.4 ? 1 + 0.06 * Math.sin((lt - 1.4) * 6) : 1;
+        tp.style.transform = `scale(${pulse})`;
+      }
+    });
+  };
+})();
+</script>
+</body>
+</html>

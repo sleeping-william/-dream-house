@@ -1,0 +1,13 @@
+{
+  "name": "ruda-shorts",
+  "private": true,
+  "description": "이루다 홍보 숏츠 렌더러",
+  "scripts": {
+    "stills": "node render.js stills",
+    "video": "node render.js video"
+  },
+  "dependencies": {
+    "@fontsource/black-han-sans": "^5.0.0",
+    "@fontsource/noto-sans-kr": "^5.0.0"
+  }
+}
