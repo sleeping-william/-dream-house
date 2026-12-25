@@ -7,11 +7,11 @@ const SERIES = '새해 새희망 새출발';
 const EPISODES = [
   {
     id: 'ep01',
-    date: '2026-12-27',
-    title: '올해 마지막 주일, 수고하셨습니다',
+    date: '2026-12-26',
+    title: '성탄 찬양까지, 올해도 수고하셨습니다',
     hue: 'night',
     scenes: [
-      { t: 0, d: 4.2, kind: 'title', kicker: '2026년 마지막 주일', lines: ['반주자, 지휘자,', '찬양대원 여러분'] },
+      { t: 0, d: 4.2, kind: 'title', kicker: '성탄 찬양을 마친', lines: ['반주자, 지휘자,', '찬양대원 여러분'] },
       { t: 4.2, d: 5.6, kind: 'lines', lines: ['한 해 동안 매주', '악보 고치고, 키 바꾸고', '편성 맞추느라'], accent: '정말 수고 많으셨습니다' },
       { t: 9.8, d: 5.2, kind: 'sheetToArranged', top: '새해엔', bottom: '그 시간을 조금\n돌려드릴게요' },
       { t: 15, d: 5, kind: 'lines', lines: ['악보 사진 한 장이면'], accent: 'AI가 자동으로 편곡' },
@@ -20,7 +20,7 @@ const EPISODES = [
   },
   {
     id: 'ep02',
-    date: '2026-12-29',
+    date: '2026-12-28',
     title: '올해 편곡에 쓴 시간, 계산해 봤어요',
     hue: 'night',
     scenes: [
@@ -33,11 +33,11 @@ const EPISODES = [
   },
   {
     id: 'ep03',
-    date: '2026-12-31',
+    date: '2026-12-30',
     title: '2027 새해 결심 리스트',
     hue: 'dawn',
     scenes: [
-      { t: 0, d: 3.4, kind: 'title', kicker: '12월 31일', lines: ['2027년', '새해 결심 리스트'] },
+      { t: 0, d: 3.4, kind: 'title', kicker: '한 해를 마무리하며', lines: ['2027년', '새해 결심 리스트'] },
       {
         t: 3.4, d: 9.6, kind: 'checklist', heading: '나의 새해 결심',
         items: ['성경 1독', '매일 30분 걷기', '토요일 밤엔 일찍 자기', '악보 편곡은 이루다에게'],
@@ -50,7 +50,7 @@ const EPISODES = [
   },
   {
     id: 'ep04',
-    date: '2027-01-02',
+    date: '2027-01-01',
     title: '새해 첫 악보, 3단계면 끝',
     hue: 'dawn',
     scenes: [
@@ -64,7 +64,7 @@ const EPISODES = [
   },
   {
     id: 'ep05',
-    date: '2027-01-04',
+    date: '2027-01-03',
     title: '토요일 밤 11시 vs 9시',
     hue: 'night',
     scenes: [
@@ -77,7 +77,7 @@ const EPISODES = [
   },
   {
     id: 'ep06',
-    date: '2027-01-06',
+    date: '2027-01-05',
     title: '지휘자 이승환이 이루다를 만든 이유',
     hue: 'dawn',
     scenes: [
@@ -91,7 +91,7 @@ const EPISODES = [
   },
   {
     id: 'ep07',
-    date: '2027-01-08',
+    date: '2027-01-07',
     title: '작은 찬양대의 새해 소망',
     hue: 'dawn',
     scenes: [
@@ -104,7 +104,7 @@ const EPISODES = [
   },
   {
     id: 'ep08',
-    date: '2027-01-10',
+    date: '2027-01-09',
     title: '새해 새출발, 이루다 베타 기간 무료',
     hue: 'sunrise',
     scenes: [
